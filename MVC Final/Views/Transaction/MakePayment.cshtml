@@ -1,0 +1,114 @@
+@model MVC_Final.Models.ViewModels.PaymentVm
+
+@{
+    ViewBag.Title = "Make Payment";
+}
+
+<h2>Make Payment</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@using (Html.BeginForm("MakePayment", "Transaction", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    @Html.HiddenFor(m => m.StudentId)
+
+    @* STEP 1: Payment Method (shown first) *@
+    <div class="mb-3">
+        <label class="form-label fw-bold">Payment Method</label>
+        @Html.DropDownListFor(m => m.PaymentMethod, Model.PaymentMethodOptions,
+            "-- Select Method --",
+            new { @class = "form-select", id = "paymentMethod" })
+        @Html.ValidationMessageFor(m => m.PaymentMethod, "", new { @class = "text-danger" })
+    </div>
+
+    @* CASH fields: Amount + Date only. No reference number. *@
+    <div id="cashFields" class="payment-section" style="display:none;">
+        <div class="mb-3">
+            <label class="form-label">Amount Paid</label>
+            @Html.TextBoxFor(m => m.Amount, new { @class = "form-control", type = "number", step = "0.01", min = "0", placeholder = "0.00" })
+            @Html.ValidationMessageFor(m => m.Amount, "", new { @class = "text-danger" })
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Date of Payment</label>
+            @Html.TextBoxFor(m => m.PaymentDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+            @Html.ValidationMessageFor(m => m.PaymentDate, "", new { @class = "text-danger" })
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Remarks (optional)</label>
+            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", rows = 2 })
+        </div>
+    </div>
+
+    @* CHECK fields: Reference Number, Name on Check, Amount *@
+    <div id="checkFields" class="payment-section" style="display:none;">
+        <div class="mb-3">
+            <label class="form-label">Reference Number</label>
+            @Html.TextBoxFor(m => m.ReferenceNumber, new { @class = "form-control", placeholder = "Check reference number" })
+            @Html.ValidationMessageFor(m => m.ReferenceNumber, "", new { @class = "text-danger" })
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Name on Check</label>
+            @Html.TextBoxFor(m => m.PayerName, new { @class = "form-control", placeholder = "Name written on the check" })
+            @Html.ValidationMessageFor(m => m.PayerName, "", new { @class = "text-danger" })
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Amount</label>
+            @Html.TextBoxFor(m => m.Amount, new { @class = "form-control", type = "number", step = "0.01", min = "0", placeholder = "0.00" })
+            @Html.ValidationMessageFor(m => m.Amount, "", new { @class = "text-danger" })
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Remarks (optional)</label>
+            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", rows = 2 })
+        </div>
+    </div>
+
+    @* ONLINE fields: Reference Number, Name of Sender *@
+    <div id="onlineFields" class="payment-section" style="display:none;">
+        <div class="mb-3">
+            <label class="form-label">Reference Number</label>
+            @Html.TextBoxFor(m => m.ReferenceNumber, new { @class = "form-control", placeholder = "Online transaction reference number" })
+            @Html.ValidationMessageFor(m => m.ReferenceNumber, "", new { @class = "text-danger" })
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Name of Sender</label>
+            @Html.TextBoxFor(m => m.PayerName, new { @class = "form-control", placeholder = "Full name of the sender" })
+            @Html.ValidationMessageFor(m => m.PayerName, "", new { @class = "text-danger" })
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Remarks (optional)</label>
+            @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", rows = 2 })
+        </div>
+    </div>
+
+    <div id="submitSection" style="display:none;">
+        <button type="submit" class="btn btn-success btn-lg">Record Payment</button>
+    </div>
+}
+
+<script>
+    (function () {
+        var sel = document.getElementById('paymentMethod');
+        var sections = {
+            'Cash': document.getElementById('cashFields'),
+            'Check': document.getElementById('checkFields'),
+            'Online': document.getElementById('onlineFields')
+        };
+        var submitBtn = document.getElementById('submitSection');
+
+        function toggle() {
+            var chosen = sel.value;
+            Object.keys(sections).forEach(function (key) {
+                sections[key].style.display = (key === chosen) ? 'block' : 'none';
+            });
+            submitBtn.style.display = chosen ? 'block' : 'none';
+        }
+
+        sel.addEventListener('change', toggle);
+        toggle(); // run on page load (in case of re-post)
+    })();
+</script>

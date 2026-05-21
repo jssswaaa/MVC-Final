@@ -1,0 +1,47 @@
+@model IEnumerable<MVC_Final.Models.Entities.Student>
+@{
+    ViewBag.Title = "Student Accounts";
+}
+<h2>Student Accounts</h2>
+<p>@Html.ActionLink("Register Student", "Create", "Student", null, new { @class = "btn btn-primary" })</p>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Student No</th>
+            <th>Name</th>
+            <th>Year</th>
+            <th>Units</th>
+            <th>Course Id</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.StudentNumber</td>
+                <td>@(s.LastName + ", " + s.FirstName)</td>
+                <td>@s.YearLevel</td>
+                <td>@s.UnitsEnrolled</td>
+                <td>@s.CourseId</td>
+                <td>
+                    @Html.ActionLink("Edit", "Edit", new { id = s.StudentId }, new { @class = "btn btn-sm btn-outline-primary" })
+                    @using (Html.BeginForm("Delete", "Student", FormMethod.Post, new { style = "display:inline-block;margin-left:6px;" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@s.StudentId" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Permanently remove this student? Related assessments, payments, and ledger lines will be removed.');">Delete</button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

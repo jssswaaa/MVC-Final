@@ -1,0 +1,92 @@
+@model MVC_Final.Models.ViewModels.PaymentVm
+@{
+    ViewBag.Title = "Make Payment";
+}
+<div class="page-header">
+    <h1 class="page-title">Make Payment</h1>
+    <p class="page-subtitle">Process a payment for @Model.StudentName</p>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Student Account Summary</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless">
+                    <tr><th>Student ID:</th><td>@Model.StudentNumber</td></tr>
+                    <tr><th>Name:</th><td>@Model.StudentName</td></tr>
+                    <tr class="table-info border-top">
+                        <th>Current Balance:</th>
+                        <td><strong><span aria-label="Philippine peso">&#x20B1;</span>@Model.CurrentBalance.ToString("N2")</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                @using (Html.BeginForm("MakePayment", "Transaction", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                    @Html.HiddenFor(m => m.StudentId)
+                    @Html.HiddenFor(m => m.AcademicYearId)
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            @Html.LabelFor(m => m.PaymentMethod, new { @class = "form-label fw-bold" })
+                            @Html.DropDownListFor(m => m.PaymentMethod, Model.PaymentMethodOptions, "-- Select Method --", new { @class = "form-select" })
+                            @Html.ValidationMessageFor(m => m.PaymentMethod, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            @Html.LabelFor(m => m.Amount, new { @class = "form-label fw-bold" })
+
+                            <div class="input-group">
+                                <span class="input-group-text" aria-hidden="true">&#x20B1;</span>
+                                @Html.TextBoxFor(m => m.Amount, new { @class = "form-control", type = "number", step = "0.01", placeholder = "0.00", aria_label = "Amount in Philippine peso" })
+                            </div>
+
+                            @Html.ValidationMessageFor(m => m.Amount, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.ORNumber, new { @class = "form-label fw-bold" })
+                        @Html.TextBoxFor(m => m.ORNumber, new { @class = "form-control", placeholder = "OR Number or Reference Number" })
+                        <div class="form-text">For Card or Online Payments, enter the transaction reference number.</div>
+                        @Html.ValidationMessageFor(m => m.ORNumber, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="mb-4">
+                        @Html.LabelFor(m => m.Remarks, new { @class = "form-label fw-bold" })
+                        @Html.TextAreaFor(m => m.Remarks, new { @class = "form-control", rows = "2", placeholder = "Optional notes..." })
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="@Url.Action("Index", "Transaction")" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success px-4">Post Payment</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

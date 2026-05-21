@@ -1,0 +1,49 @@
+@model IEnumerable<MVC_Final.Models.ViewModels.DiscountListVm>
+@{
+    ViewBag.Title = "Discounts";
+}
+<div class="page-header">
+    <h1 class="page-title">Discounts</h1>
+    <p class="page-subtitle">Promotional reductions applied after scholarship, before term shares.</p>
+</div>
+
+<p>@Html.ActionLink("Add discount", "Create", null, new { @class = "btn btn-aureate" })</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="table-wrap">
+    <table class="table table-aureate">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Value</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model)
+            {
+                <tr>
+                    <td>@d.DiscountName</td>
+                    <td>@d.DeductionType</td>
+                    <td>@(d.DeductionType == "PERCENT" ? d.Value.ToString("N2") + "%" : d.Value.ToString("N2"))</td>
+                    <td>@(d.IsActive ? "Active" : "Inactive")</td>
+                    <td class="text-end">
+                        @Html.ActionLink("Edit", "Edit", new { id = d.DiscountId }, new { @class = "btn btn-sm btn-outline-aureate" })
+                        @using (Html.BeginForm("ToggleActive", "Discount", FormMethod.Post, new { style = "display:inline-block;margin-left:8px;" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@d.DiscountId" />
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">@(d.IsActive ? "Delete" : "Activate")</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,211 @@
+@model MVC_Final.Models.ViewModels.DashboardVm
+@{ ViewBag.Title = "Dashboard"; }
+
+<style>
+    
+    .dashboard-hero { max-width: 1020px; margin: 0 auto 22px; border-radius: 12px; }
+    .dashboard-stats-row { max-width: 1020px; margin: 0 auto 18px; grid-template-columns: repeat(3, 1fr); }
+    .dashboard-grid { max-width: 1020px; margin: 0 auto; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    
+    .card-panel { padding: 20px; border-radius: 12px; }
+    .card-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    
+    #dashboard-panels { max-width: 1020px; margin: 18px auto; }
+   
+    .table-wrap { max-width: 1020px; margin: 12px auto; }
+    
+    .card-grid .dash-action-btn { justify-self: start; }
+</style>
+
+<div class="dashboard-hero">
+    <div class="dashboard-hero-badge">ShuaTech University</div>
+    <h1 class="dashboard-title">Welcome Back</h1>
+    <p class="dashboard-lead">Student Finance Control Room — Assessments, Payments &amp; Records all in one place.</p>
+</div>
+
+<div id="dashboard-panels" style="margin-top:18px;">
+    <!-- Students panel -->
+    <div data-panel="panel-students" class="card-panel" style="display:block;">
+        <div class="panel-title">Students</div>
+        <p class="muted">Manage student accounts, registrations and quick actions.</p>
+        <p>
+            <a class="btn btn-aureate" href="@Url.Action("Create", "Student")">Register New Student</a>
+            <a class="btn btn-outline-secondary" href="@Url.Action("Index", "Student")">View All Students</a>
+        </p>
+        <div class="table-wrap">
+            <table class="table table-sm table-aureate">
+                <thead>
+                    <tr><th>Student ID</th><th>Name</th><th>Course</th><th>Enrolled</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    @if (Model.Students != null && Model.Students.Count > 0)
+                    {
+                        foreach (var s in Model.Students)
+                        {
+                            var courseName = Model.Courses?.FirstOrDefault(c => c.CourseId == s.CourseId)?.CourseName ?? "-";
+                            <tr>
+                                <td>@s.StudentNumber</td>
+                                <td>@(s.LastName), @(s.FirstName) @(s.MiddleName)</td>
+                                <td>@courseName</td>
+                                <td>@s.UnitsEnrolled</td>
+                                <td><a href="@Url.Action("Edit", "Student", new { id = s.StudentId })" class="btn btn-outline-secondary btn-sm">Edit</a></td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="5" class="text-muted">No students found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Payments panel -->
+    <div data-panel="panel-payments" class="card-panel" style="display:none;">
+        <div class="panel-title">Payments</div>
+        <p class="muted">Quick payment entry and reconciliation tools.</p>
+        <form class="row g-2" method="post" action="@Url.Action("MakePayment", "Transaction")">
+            <div class="col-md-4">
+                <input name="StudentNumber" class="form-control" placeholder="Student ID" />
+            </div>
+            <div class="col-md-4">
+                <input name="Amount" class="form-control" type="number" step="0.01" placeholder="Amount" />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-aureate">Post Payment</button>
+                <a href="@Url.Action("Index","Transaction")" class="btn btn-outline-secondary">Manage Payments</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Student Ledger panel -->
+    <div data-panel="panel-report-ledger" class="card-panel" style="display:none;">
+        <div class="panel-title">Student Ledger</div>
+        <p class="muted">Lookup ledger entries by student to review charges and payments.</p>
+        <form class="row g-2" method="get" action="@Url.Action("StudentLedger", "Report")">
+            <div class="col-md-6">
+                <input name="studentNumber" class="form-control" placeholder="Student ID or name" />
+            </div>
+            <div class="col-md-6 d-flex gap-2">
+                <button type="submit" class="btn btn-aureate">Search Ledger</button>
+                <a href="@Url.Action("Assessment","Report")" class="btn btn-outline-secondary">Assessment Reports</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Assessment Reports panel -->
+    <div data-panel="panel-report-assessment" class="card-panel" style="display:none;">
+        <div class="panel-title">Assessment Reports</div>
+        <p class="muted">Recent assessments</p>
+        <div class="table-wrap">
+            <table class="table table-sm table-aureate">
+                <thead>
+                    <tr><th>Assessment ID</th><th>Student</th><th>Course</th><th>Total</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    @if (Model.RecentAssessments != null && Model.RecentAssessments.Count > 0)
+                    {
+                        foreach (var a in Model.RecentAssessments)
+                        {
+                            <tr>
+                                <td>@a.AssessmentId</td>
+                                <td>@a.StudentName (@a.StudentNumber)</td>
+                                <td>@a.CourseCode</td>
+                                <td>@a.TotalAssessed.ToString("N2")</td>
+                                <td>@a.AssessmentDate.ToShortDateString()</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="5" class="text-muted">No recent assessments.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- User Management panel -->
+    <div data-panel="panel-users" class="card-panel" style="display:none;">
+        <div class="panel-title">User Management</div>
+        <p class="muted">Create and manage system users and roles.</p>
+        <p>
+            <a class="btn btn-aureate" href="@Url.Action("Create", "User")">Add System User</a>
+            <a class="btn btn-outline-secondary" href="@Url.Action("Index", "User")">Manage Users</a>
+        </p>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        (function ($) {
+            $(function () {
+                // Panel switching when clicking sidebar links (client-side)
+                $('.app-sidebar a').on('click', function (e) {
+                    var panel = $(this).attr('data-panel');
+                    if (!panel) return; // allow normal nav
+                    e.preventDefault();
+                    $('#dashboard-panels [data-panel]').hide();
+                    $('#dashboard-panels [data-panel="' + panel + '"]').show();
+                    // mark active
+                    $('.app-sidebar .is-active').removeClass('is-active');
+                    $(this).addClass('is-active');
+                });
+            });
+        })(jQuery);
+    </script>
+}
+
+<div class="dashboard-stats-row">
+    <div class="stat-card stat-blue">
+        <div class="stat-icon" aria-hidden="true"></div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.TotalStudents</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+    </div>
+    <div class="stat-card stat-gold">
+        <div class="stat-icon" aria-hidden="true"></div>
+        <div class="stat-info">
+            <div class="stat-value">@Model.TotalCourses</div>
+            <div class="stat-label">Active Courses</div>
+        </div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-icon" aria-hidden="true"></div>
+        <div class="stat-info">
+            <div class="stat-value">Online</div>
+            <div class="stat-label">System Status</div>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card-panel">
+        <div class="panel-title">Quick Actions</div>
+        <div class="card-grid">
+            @Html.ActionLink("Register New Student", "Create", "Student", null, new { @class = "dash-action-btn" })
+            @Html.ActionLink("Process Payment", "Index", "Transaction", null, new { @class = "dash-action-btn" })
+            @Html.ActionLink("Fee Assessment", "Create", "Assessment", null, new { @class = "dash-action-btn" })
+            @Html.ActionLink("Add System User", "Create", "User", null, new { @class = "dash-action-btn" })
+        </div>
+    </div>
+
+    <div class="card-panel">
+        <div class="panel-title">Reports &amp; Records</div>
+        <div class="card-grid">
+            @Html.ActionLink("Student Ledger", "StudentLedger", "Report", null, new { @class = "dash-action-btn" })
+            @Html.ActionLink("Assessment Report", "Assessment", "Report", null, new { @class = "dash-action-btn" })
+        </div>
+    </div>
+
+    <div class="card-panel">
+        <div class="panel-title">Management</div>
+        <div class="card-grid">
+            @Html.ActionLink("Scholarships", "Index", "Scholarship", null, new { @class = "dash-action-btn" })
+            @Html.ActionLink("Discounts", "Index", "Discount", null, new { @class = "dash-action-btn" })
+            @Html.ActionLink("Courses", "Index", "Course", null, new { @class = "dash-action-btn" })
+        </div>
+    </div>
+</div>

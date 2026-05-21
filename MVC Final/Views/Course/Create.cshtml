@@ -1,0 +1,29 @@
+@model MVC_Final.Models.ViewModels.CourseEditVm
+@{
+    ViewBag.Title = "Add course";
+}
+<div class="page-header">
+    <h1 class="page-title">Add course</h1>
+</div>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    <div class="form-aureate">
+        <div class="mb-3">
+            @Html.LabelFor(m => m.CourseCode, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.CourseCode, new { @class = "form-control" })
+        </div>
+        <div class="mb-3">
+            @Html.LabelFor(m => m.CourseName, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.CourseName, new { @class = "form-control" })
+        </div>
+        <div class="mb-3 form-check">
+            @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input" })
+            @Html.LabelFor(m => m.IsActive, new { @class = "form-check-label" })
+        </div>
+        <button type="submit" class="btn btn-aureate">Save</button>
+        @Html.ActionLink("Cancel", "Index", null, new { @class = "btn btn-link-aureate ms-2" })
+    </div>
+}

@@ -1,0 +1,97 @@
+@model MVC_Final.Models.ViewModels.StudentRegistrationVm
+@{
+    ViewBag.Title = "Register Student";
+}
+<h2>Register Student</h2>
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    <div class="mb-2">
+        @Html.LabelFor(m => m.StudentNumber)
+        @Html.TextBoxFor(m => m.StudentNumber, new { @class = "form-control", @readonly = "readonly" })
+        <small class="text-muted">Auto-generated 7-digit number on save.</small>
+    </div>
+
+    <div class="mb-2">@Html.LabelFor(m => m.FirstName) @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control" })</div>
+    <div class="mb-2">@Html.LabelFor(m => m.MiddleName) @Html.TextBoxFor(m => m.MiddleName, new { @class = "form-control" })</div>
+    <div class="mb-2">@Html.LabelFor(m => m.LastName) @Html.TextBoxFor(m => m.LastName, new { @class = "form-control" })</div>
+    <div class="mb-2">@Html.LabelFor(m => m.YearLevel) @Html.TextBoxFor(m => m.YearLevel, new { @class = "form-control", type = "number", min = "1", max = "6", id = "YearLevel" })</div>
+    <div class="mb-2">@Html.LabelFor(m => m.UnitsEnrolled) @Html.TextBoxFor(m => m.UnitsEnrolled, new { @class = "form-control", type = "number", step = "0.01", id = "UnitsEnrolled", @readonly = "readonly" })</div>
+
+    <div class="mb-2">
+        @Html.LabelFor(m => m.CourseId)
+        @Html.DropDownListFor(m => m.CourseId, Model.CourseOptions, "-- Select Course --", new { @class = "form-control", id = "CourseId" })
+    </div>
+
+    <div class="mb-2">
+        @Html.LabelFor(m => m.AcademicYearId)
+        @Html.DropDownListFor(m => m.AcademicYearId, Model.AcademicYearOptions, "-- Select Academic Year --", new { @class = "form-control" })
+    </div>
+
+    <div class="mt-4 mb-4">
+        <h4>Subjects Preview</h4>
+        <table class="table table-bordered table-striped" id="subjectsTable">
+            <thead>
+                <tr>
+                    <th>Subject Code</th>
+                    <th>Description</th>
+                    <th>Units</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="3" class="text-center">Select Course and Year Level to view subjects</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save Student</button>
+    <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+}
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+    <script>
+        $(document).ready(function () {
+            function loadSubjects() {
+                var courseId = $('#CourseId').val();
+                var yearLevel = $('#YearLevel').val();
+                
+                if (courseId && yearLevel) {
+                    $.ajax({
+                        url: '@Url.Action("GetCourseSubjects", "Student")',
+                        type: 'GET',
+                        data: { courseId: courseId, yearLevel: yearLevel },
+                        success: function (data) {
+                            var tbody = $('#subjectsTable tbody');
+                            tbody.empty();
+                            var totalUnits = 0;
+                            
+                            if (data && data.length > 0) {
+                                $.each(data, function(i, item) {
+                                    tbody.append('<tr><td>' + item.SubjectCode + '</td><td>' + item.Description + '</td><td>' + item.Units + '</td></tr>');
+                                    totalUnits += item.Units;
+                                });
+                            } else {
+                                tbody.append('<tr><td colspan="3" class="text-center">No subjects found for this selection.</td></tr>');
+                            }
+                            $('#UnitsEnrolled').val(totalUnits.toFixed(2));
+                        },
+                        error: function () {
+                            alert('Error loading subjects.');
+                        }
+                    });
+                } else {
+                    $('#subjectsTable tbody').html('<tr><td colspan="3" class="text-center">Select Course and Year Level to view subjects</td></tr>');
+                    $('#UnitsEnrolled').val('0.00');
+                }
+            }
+
+            $('#CourseId, #YearLevel').change(loadSubjects);
+            
+            // Initial load in case of edit or form validation failure
+            loadSubjects();
+        });
+    </script>
+}

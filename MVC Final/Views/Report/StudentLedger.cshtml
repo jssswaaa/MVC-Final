@@ -1,0 +1,85 @@
+@model MVC_Final.Models.ViewModels.StudentLedgerReportVm
+@{
+    ViewBag.Title = "Student Ledger Report";
+}
+
+<div class="page-header">
+    <h1 class="page-title">Student Ledger Report</h1>
+    <p class="page-subtitle">View charges, payments, discounts, refunds, and remaining balance.</p>
+</div>
+
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        @using (Html.BeginForm("StudentLedger", "Report", FormMethod.Get, new { @class = "row g-3 align-items-end" }))
+        {
+            <div class="col-md-8">
+                <label class="form-label fw-bold">Select Student</label>
+                @Html.DropDownListFor(m => m.SelectedStudentId, Model.StudentOptions, "-- Select Student --", new { @class = "form-select" })
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">Generate Report</button>
+            </div>
+        }
+    </div>
+</div>
+
+@if (Model.StudentDetails != null)
+{
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100 border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="text-primary">@Model.StudentDetails.LastName, @Model.StudentDetails.FirstName</h5>
+                    <p class="mb-0"><strong>Student ID:</strong> @Model.StudentDetails.StudentNumber</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100 border-0 bg-primary text-white">
+                <div class="card-body text-center">
+                    <h6 class="text-uppercase mb-1">Remaining Balance</h6>
+                    <h3 class="mb-0 fw-bold">₱@Model.TotalBalance.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    if (Model.Entries != null && Model.Entries.Any())
+    {
+        <div class="table-wrap">
+            <table class="table table-aureate table-striped">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th class="text-end">Charge (₱)</th>
+                        <th class="text-end">Credit (₱)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model.Entries)
+                    {
+                        <tr>
+                            <td>@entry.EntryDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td><span class="badge bg-secondary">@entry.EntryType</span></td>
+                            <td>@entry.Description</td>
+                            <td class="text-end text-danger">@(entry.AmountSigned > 0 ? entry.AmountSigned.ToString("N2") : "-")</td>
+                            <td class="text-end text-success">@(entry.AmountSigned < 0 ? Math.Abs(entry.AmountSigned).ToString("N2") : "-")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="table-info fw-bold">
+                        <td colspan="3" class="text-end">Total Balance:</td>
+                        <td colspan="2" class="text-center">₱@Model.TotalBalance.ToString("N2")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">No ledger entries found for this student.</div>
+    }
+}

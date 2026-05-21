@@ -1,0 +1,66 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Initialize DB (Schema + Seed)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$sqlcmd = Get-Command sqlcmd -ErrorAction SilentlyContinue; if (-not $sqlcmd) { throw 'sqlcmd not found. Install SQL Server command line tools.' }; $dbName = 'StudentAccountingDb'; sqlcmd -S . -Q \"IF DB_ID(N'$dbName') IS NULL CREATE DATABASE [$dbName];\"; sqlcmd -S . -d $dbName -Q \"IF OBJECT_ID(N'dbo.Courses', N'U') IS NULL SELECT 1 ELSE SELECT 0\" -h -1 -W | ForEach-Object { $exists = $_.Trim() }; if ($exists -eq '1') { sqlcmd -S . -d $dbName -i \"${workspaceFolder}\\MVC Final\\Reports\\StudentAccountingSchema.sql\" }; sqlcmd -S . -d $dbName -i \"${workspaceFolder}\\MVC Final\\Reports\\SeedData.sql\""
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Start IIS Express (MVC Final)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$iis = Join-Path ${env:ProgramFiles} 'IIS Express\\iisexpress.exe'; if (!(Test-Path $iis)) { throw 'IIS Express not found. Install Visual Studio IIS Express workload.' }; $cfg = '${workspaceFolder}\\.vs\\MVC Final.slnx\\config\\applicationhost.config'; if (!(Test-Path $cfg)) { throw 'applicationhost.config not found. Open solution once in Visual Studio to generate it.' }; $running = Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'iisexpress.exe' -and $_.CommandLine -like '*MVC Final*' }; if (-not $running) { $args = '/config:\"' + $cfg + '\" /site:\"MVC Final\"'; Start-Process -FilePath $iis -ArgumentList $args -WindowStyle Hidden }; Start-Sleep -Seconds 2"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Stop IIS Express (MVC Final)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'iisexpress.exe' -and $_.CommandLine -like '*MVC Final*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Setup + Run MVC Final",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Initialize DB (Schema + Seed)",
+        "Start IIS Express (MVC Final)"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Initialize DB (Custom SQL Server Instance)",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$server = Read-Host 'Enter SQL Server instance (example: .\\\\SQLEXPRESS or localhost)'; if ([string]::IsNullOrWhiteSpace($server)) { throw 'SQL Server instance is required.' }; $dbName = 'StudentAccountingDb'; sqlcmd -S $server -Q \"IF DB_ID(N'$dbName') IS NULL CREATE DATABASE [$dbName];\"; sqlcmd -S $server -d $dbName -Q \"IF OBJECT_ID(N'dbo.Courses', N'U') IS NULL SELECT 1 ELSE SELECT 0\" -h -1 -W | ForEach-Object { $exists = $_.Trim() }; if ($exists -eq '1') { sqlcmd -S $server -d $dbName -i \"${workspaceFolder}\\MVC Final\\Reports\\StudentAccountingSchema.sql\" }; sqlcmd -S $server -d $dbName -i \"${workspaceFolder}\\MVC Final\\Reports\\SeedData.sql\"; Write-Host \"Database initialized on $server\""
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

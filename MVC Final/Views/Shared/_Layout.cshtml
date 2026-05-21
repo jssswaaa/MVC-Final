@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title · ShuaTech University System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+</head>
+<body>
+    @{
+        var currentController = (ViewContext.RouteData.Values["controller"] ?? "").ToString();
+        var currentAction = (ViewContext.RouteData.Values["action"] ?? "").ToString();
+        var isLoginPage = currentController == "User" && currentAction == "Login";
+
+        string NavClass(string c)
+        {
+            return "sidebar-link" + (string.Equals(currentController, c, StringComparison.OrdinalIgnoreCase) ? " is-active" : "");
+        }
+    }
+    @if (!isLoginPage)
+    {
+        <div class="mobile-overlay"></div>
+        <header class="app-topbar">
+            <button class="btn btn-link mobile-toggle" aria-label="Toggle menu">
+                <span class="navbar-toggler-icon">☰</span>
+            </button>
+            <div class="topbar-title">@ViewBag.Title</div>
+            <div class="topbar-actions ml-auto">
+                @Html.ActionLink("Sign out", "Logout", "User", new { area = "" }, new { @class = "btn btn-sm btn-outline-secondary" })
+            </div>
+        </header>
+        <aside class="app-sidebar">
+            <div class="app-brand">
+                <span class="app-brand-mark">ShuaTech</span>
+                <span class="app-brand-sub">University System</span>
+            </div>
+            <p class="app-tagline">Finance &amp; records</p>
+
+            <div class="sidebar-group-title">Main</div>
+            <ul class="sidebar-nav">
+                <li>@Html.ActionLink("Dashboard", "Index", "Dashboard", new { area = "" }, new { @class = NavClass("Dashboard"), data_panel = "panel-dashboard" })</li>
+                <li>@Html.ActionLink("Student accounts", "Index", "Student", new { area = "" }, new { @class = NavClass("Student"), data_panel = "panel-students" })</li>
+                <li>@Html.ActionLink("Fee assessment", "Create", "Assessment", new { area = "" }, new { @class = NavClass("Assessment"), data_panel = "panel-assessment" })</li>
+                <li>@Html.ActionLink("Payments", "Index", "Transaction", new { area = "" }, new { @class = NavClass("Transaction"), data_panel = "panel-payments" })</li>
+                <li>@Html.ActionLink("Student Ledger", "StudentLedger", "Report", new { area = "" }, new { @class = NavClass("Report"), data_panel = "panel-report-ledger" })</li>
+                <li>@Html.ActionLink("Assessment Report", "Assessment", "Report", new { area = "" }, new { @class = NavClass("Report"), data_panel = "panel-report-assessment" })</li>
+            </ul>
+
+            <div class="sidebar-group-title">Management</div>
+            <ul class="sidebar-nav">
+                <li>@Html.ActionLink("Users", "Index", "User", new { area = "" }, new { @class = NavClass("User"), data_panel = "panel-users" })</li>
+                <li>@Html.ActionLink("Scholarships", "Index", "Scholarship", new { area = "" }, new { @class = NavClass("Scholarship"), data_panel = "panel-scholarships" })</li>
+                <li>@Html.ActionLink("Discounts", "Index", "Discount", new { area = "" }, new { @class = NavClass("Discount"), data_panel = "panel-discounts" })</li>
+                <li>@Html.ActionLink("Courses", "Index", "Course", new { area = "" }, new { @class = NavClass("Course"), data_panel = "panel-courses" })</li>
+                <li>@Html.ActionLink("Sign out", "Logout", "User", new { area = "" }, new { @class = "sidebar-link sidebar-link-muted" })</li>
+            </ul>
+        </aside>
+    }
+
+    <div class="app-main @(isLoginPage ? "app-main-login" : "")">
+        @if (!isLoginPage)
+        {
+            <div class="app-card">
+                <div class="body-content">
+                    @RenderBody()
+                    <footer class="app-footer">
+                        <span class="app-footer-brand">ShuaTech University System</span>
+                        <span class="app-footer-copy">&copy; @DateTime.Now.Year · Student accounting suite</span>
+                    </footer>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="body-content">
+                @RenderBody()
+            </div>
+        }
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    <script>
+        (function ($) {
+            $(function () {
+                function closeSidebar() { $('body').removeClass('sidebar-open'); }
+                function toggleSidebar() { $('body').toggleClass('sidebar-open'); }
+                $('.mobile-toggle').on('click', function (e) { e.preventDefault(); toggleSidebar(); });
+                $('.mobile-overlay').on('click', function () { closeSidebar(); });
+                // Close sidebar on navigation link click (mobile)
+                $('.app-sidebar a').on('click', function () { if (window.innerWidth <= 768) closeSidebar(); });
+            });
+        })(jQuery);
+    </script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

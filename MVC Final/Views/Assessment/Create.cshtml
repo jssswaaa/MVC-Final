@@ -1,0 +1,179 @@
+@model MVC_Final.Models.ViewModels.AssessmentVm
+@{
+    ViewBag.Title = "Fee Assessment";
+    // Capture once – TempData is consumed on first access
+    var successMsg = TempData["Success"] as string;
+}
+<h2>Fee Assessment</h2>
+
+@if (!string.IsNullOrEmpty(successMsg))
+{
+    <div class="alert alert-success" id="successAlert">@successMsg</div>
+}
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<div class="alert alert-info">
+    <strong>How this works:</strong> Select the student and term, click <strong>View Tuition</strong> to compute fees,
+    then click <strong>Save Assessment</strong> to post the charge.
+</div>
+
+@* ONE single form wrapping everything — both buttons are inside it *@
+@using (Html.BeginForm("Create", "Assessment", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-2">
+                <label>Student</label>
+                @Html.DropDownListFor(m => m.StudentId, Model.StudentOptions, "-- Select Student --", new { @class = "form-control" })
+            </div>
+            <div class="mb-2">
+                <label>Academic Year</label>
+                @Html.DropDownListFor(m => m.AcademicYearId, Model.AcademicYearOptions, "-- Select Year --", new { @class = "form-control" })
+            </div>
+            <div class="mb-2">
+                <label>Semester</label>
+                @Html.DropDownListFor(m => m.Semester, Model.SemesterOptions, "-- Select Semester --", new { @class = "form-control" })
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-2">
+                <label>Term</label>
+                @Html.DropDownListFor(m => m.TermCode, Model.TermOptions, "-- Select Term --", new { @class = "form-control" })
+            </div>
+            <div class="mb-2">
+                <label>Course</label>
+                @Html.DropDownListFor(m => m.CourseId, Model.CourseOptions, "-- Select Course --", new { @class = "form-control" })
+            </div>
+            <div class="mb-2">
+                <label>Year Level</label>
+                @Html.DropDownListFor(m => m.YearLevel,
+         new List<SelectListItem>
+         {
+        new SelectListItem { Text = "1", Value = "1" },
+        new SelectListItem { Text = "2", Value = "2" },
+        new SelectListItem { Text = "3", Value = "3" },
+        new SelectListItem { Text = "4", Value = "4" },
+        new SelectListItem { Text = "5", Value = "5" },
+        new SelectListItem { Text = "6", Value = "6" }
+         },
+         new { @class = "form-control" })
+            </div>
+            <div class="mb-2">
+                <label>Scholarship</label>
+                @Html.DropDownListFor(m => m.ScholarshipId, Model.ScholarshipOptions, "None", new { @class = "form-control" })
+            </div>
+            <div class="mb-2">
+                <label>Discount</label>
+                @Html.DropDownListFor(m => m.DiscountId, Model.DiscountOptions, "None", new { @class = "form-control" })
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        @Html.LabelFor(m => m.Notes)
+        @Html.TextAreaFor(m => m.Notes, new { @class = "form-control", rows = "2" })
+    </div>
+
+    <button type="submit" name="ActionType" value="ViewTuition" class="btn btn-primary">View Tuition</button>
+
+    @* ---- Fee breakdown (shown only after ViewTuition is clicked) ---- *@ 
+        if (Model.BaseAmount > 0)
+        {
+        <hr />
+        <div class="text-center mb-4">
+            <h4>Student ID: @Model.StudentNumber</h4>
+            <h4>Name: @Model.StudentName</h4>
+            <h4>Course: @Model.CourseName</h4>
+        </div>
+
+            if (Model.Subjects != null && Model.Subjects.Any())
+            {
+            <h4>Subjects</h4>
+            <table class="table table-sm table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th>Subject Code</th>
+                        <th>Description</th>
+                        <th>Units</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Subjects)
+                    {
+                        <tr>
+                            <td>@s.SubjectCode</td>
+                            <td>@s.Description</td>
+                            <td>@s.Units.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            }
+
+        <h4>Fee Breakdown</h4>
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-sm table-bordered">
+                    <tr><th>Tuition Per Unit</th><td>@Model.TuitionPerUnit.ToString("N2")</td></tr>
+                    <tr><th>No. of Units</th><td>@Model.UnitCount.ToString("N2")</td></tr>
+                    <tr><th>Tuition Total</th><td>@Model.TuitionTotal.ToString("N2")</td></tr>
+                    <tr><th>Registration Fee</th><td>@Model.RegistrationFee.ToString("N2")</td></tr>
+                    <tr><th>Miscellaneous Fee</th><td>@Model.MiscFee.ToString("N2")</td></tr>
+                    <tr><th>Laboratory Fee</th><td>@Model.LabFee.ToString("N2")</td></tr>
+                    <tr><th>Base Amount</th><td><strong>@Model.BaseAmount.ToString("N2")</strong></td></tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-sm table-bordered">
+                    <tr><th>Scholarship Deduction</th><td>-@Model.ScholarshipDeduction.ToString("N2")</td></tr>
+                    <tr><th>Discount Deduction</th><td>-@Model.DiscountDeduction.ToString("N2")</td></tr>
+                    <tr><th>Adjusted Base</th><td><strong>@Model.AdjustedBase.ToString("N2")</strong></td></tr>
+                    <tr><th>Already Assessed</th><td>@Model.AssessedSoFar.ToString("N2")</td></tr>
+                    <tr><th>Current Term Target</th><td>@Model.TermTargetAmount.ToString("N2")</td></tr>
+                    <tr class="table-info"><th>Amount to Charge Now</th><td><strong>@Model.DueAmount.ToString("N2")</strong></td></tr>
+                </table>
+            </div>
+        </div>
+
+        <h4>Period Assessment Breakdown</h4>
+        <table class="table table-sm table-striped table-bordered mb-4">
+            <thead>
+                <tr>
+                    <th>Period</th>
+                    <th>% Share</th>
+                    <th>Gross Amount</th>
+                    <th>Final Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Prelim</td><td>53%</td><td>@Model.PrelimGross.ToString("N2")</td><td>@Model.PrelimFinalAmount.ToString("N2")</td></tr>
+                <tr><td>Midterm</td><td>11%</td><td>@Model.MidtermGross.ToString("N2")</td><td>@Model.MidtermFinalAmount.ToString("N2")</td></tr>
+                <tr><td>Semi-Final</td><td>11%</td><td>@Model.SemiFinalGross.ToString("N2")</td><td>@Model.SemiFinalFinalAmount.ToString("N2")</td></tr>
+                <tr><td>Final</td><td>25%</td><td>@Model.FinalGross.ToString("N2")</td><td>@Model.FinalFinalAmount.ToString("N2")</td></tr>
+            </tbody>
+        </table>
+
+        <div class="text-end">
+            <button type="submit" name="ActionType" value="Save" class="btn btn-success btn-lg">
+                Save Assessment
+            </button>
+        </div>
+            }
+        }
+}  @* end of single BeginForm *@
+
+@* Show success popup ONCE using the variable captured at top *@
+@if (!string.IsNullOrEmpty(successMsg))
+{
+    <script>
+        window.onload = function () {
+            alert('@Html.Raw(successMsg.Replace("'", "\\'"))');
+        };
+    </script>
+}

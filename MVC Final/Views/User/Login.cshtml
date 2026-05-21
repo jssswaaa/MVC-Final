@@ -1,0 +1,65 @@
+@model MVC_Final.Models.ViewModels.LoginVm
+@{
+    ViewBag.Title = "Sign in";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    
+    #login-custom { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    #login-custom .login-card { width: 100%; max-width: 620px; border-radius: 14px; background: linear-gradient(180deg,#0f1724,#07121a); border: 1px solid rgba(201,161,90,0.12); box-shadow: 0 40px 90px rgba(2,6,12,0.65); overflow: hidden; }
+    #login-custom .login-card-header { padding: 28px 40px 18px; text-align: left; }
+    #login-custom .login-eyebrow { color: rgba(201,161,90,0.95); letter-spacing: 0.28em; font-size: 11px; }
+    #login-custom .login-title { color: rgba(255,255,255,0.96); font-size: 28px; margin-top: 6px; }
+    #login-custom .login-sub { color: rgba(255,255,255,0.78); }
+    #login-custom .login-card-body { padding: 28px 40px 34px; }
+    #login-custom .login-form { width: 100%; max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    #login-custom .login-label { color: rgba(255,255,255,0.86); font-weight: 700; margin-bottom: 6px; }
+    #login-custom .login-input { width: 100%; padding: 12px 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; color: rgba(255,255,255,0.96); box-sizing: border-box; }
+    #login-custom .login-input::placeholder { color: rgba(255,255,255,0.58); }
+    #login-custom .login-input:focus { border-color: var(--primary); box-shadow: 0 10px 30px rgba(44,61,85,0.24); outline: none; }
+    #login-custom .login-btn { width: 100%; padding: 12px 18px; margin-top: 8px; background: linear-gradient(120deg,var(--primary-dark),var(--primary)); color: #fff; border-radius: 8px; border: none; font-weight: 700; box-shadow: 0 14px 36px rgba(44,61,85,0.34); cursor: pointer; }
+    #login-custom .login-demo-hint { color: rgba(255,255,255,0.65); text-align: center; margin-top: 10px; }
+    
+    @@media (max-width: 768px) { #login-custom .login-card { box-shadow: none; border: 0; background: transparent; } }
+</style>
+
+<div id="login-custom">
+    <div class="login-page-wrap">
+    <div class="login-card-outer">
+        <div class="login-logo-ring" aria-hidden="true">
+            <span class="login-logo-icon" style="font-weight:700; color:var(--primary); font-family:var(--font-head); font-size:24px;">ST</span>
+        </div>
+        <div class="login-card">
+            <div class="login-card-header">
+                <p class="login-eyebrow">ShuaTech University</p>
+                <h1 class="login-title">Student Tuition Portal</h1>
+                <p class="login-sub">Secure access to the student tuition control room</p>
+            </div>
+            <div class="login-card-body">
+                @using (Html.BeginForm("Login", "User", FormMethod.Post, new { @class = "login-form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2 border-0" })
+
+                    <div class="login-field">
+                        @Html.LabelFor(m => m.Username, "Username", new { @class = "login-label" })
+                        @Html.TextBoxFor(m => m.Username, new { @class = "login-input", placeholder = "Enter your username", autocomplete = "username" })
+                        @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <div class="login-field">
+                        @Html.LabelFor(m => m.Password, "Password", new { @class = "login-label" })
+                        @Html.PasswordFor(m => m.Password, new { @class = "login-input", placeholder = "Enter your password", autocomplete = "current-password" })
+                        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })
+                    </div>
+
+                    <button type="submit" class="login-btn">Sign In</button>
+                }
+
+                <p class="login-demo-hint">Demo: <strong>admin</strong> / <strong>admin123</strong></p>
+            </div>
+        </div>
+        <p class="login-footer-note">© @DateTime.Now.Year ShuaTech University — Student Accounting System</p>
+    </div>
+</div>

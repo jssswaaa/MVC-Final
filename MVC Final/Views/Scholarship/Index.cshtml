@@ -1,0 +1,49 @@
+@model IEnumerable<MVC_Final.Models.ViewModels.ScholarshipListVm>
+@{
+    ViewBag.Title = "Scholarships";
+}
+<div class="page-header">
+    <h1 class="page-title">Scholarships</h1>
+    <p class="page-subtitle">Percent or fixed deductions applied before term assessment shares.</p>
+</div>
+
+<p>@Html.ActionLink("Add scholarship", "Create", null, new { @class = "btn btn-aureate" })</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="table-wrap">
+    <table class="table table-aureate">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Value</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.ScholarshipName</td>
+                    <td>@s.DeductionType</td>
+                    <td>@(s.DeductionType == "PERCENT" ? s.Value.ToString("N2") + "%" : s.Value.ToString("N2"))</td>
+                    <td>@(s.IsActive ? "Active" : "Inactive")</td>
+                    <td class="text-end">
+                        @Html.ActionLink("Edit", "Edit", new { id = s.ScholarshipId }, new { @class = "btn btn-sm btn-outline-aureate" })
+                        @using (Html.BeginForm("ToggleActive", "Scholarship", FormMethod.Post, new { style = "display:inline-block;margin-left:8px;" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@s.ScholarshipId" />
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">@(s.IsActive ? "Delete" : "Activate")</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
